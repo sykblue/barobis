@@ -23,7 +23,9 @@ http://localhost:3000 을 엽니다. 인증키가 없어도 됩니다. 개발 �
 | `npm run check` | 타입 검사, 코드 검사, 단위 시험 |
 | `npm run build` 뒤 `npm run e2e` | 사용자 흐름 시험. PC와 휴대폰 폭. Edge 브라우저가 있어야 합니다 |
 
-올릴 때마다 GitHub Actions가 타입 검사, 코드 검사, 단위 시험, 빌드를 돌립니다. 설정은 `.github/workflows/ci.yml`에 있습니다.
+`main`에 올리면 GitHub Actions가 타입 검사, 코드 검사, 단위 시험, 빌드, 사용자 흐름 시험을 돌립니다. 설정은 `.github/workflows/ci.yml`에 있습니다.
+
+배포도 `main`에 올리면 Vercel이 자동으로 합니다. 빌드 전에 `npm run check`를 돌려, 타입 오류나 실패한 시험이 있으면 배포되지 않습니다. 설정은 `web/vercel.json`에 있습니다.
 
 ## 문서
 
@@ -34,6 +36,9 @@ http://localhost:3000 을 엽니다. 인증키가 없어도 됩니다. 개발 �
 | `db.md` | 저장 구조와 본인 기록만 보이게 한 정책 |
 | `DESIGN.md` | 화면 규칙 |
 | `docs/위임로그/강상윤.md` | AI에게 맡긴 일의 기록 |
+| `prompts/` | 요청이 처음 말에서 다음 말로 바뀐 과정과 이유 |
+| `docs/측정.md` | 결과가 나오기까지 걸리는 시간. 지금은 고치기 전 값만 있습니다 |
+| `docs/사용자_테스트.md` | 사용자 테스트 기록지. 아직 비어 있습니다 |
 | `train/학습법.md` | 글자 읽기 모델을 학습시키는 방법 |
 
 ## 폴더
