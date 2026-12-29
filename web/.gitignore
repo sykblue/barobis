@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.vercel
+test-results
+playwright-report
+# npm install 이 node_modules 에서 복사해 넣는 파일
+public/ort
+
+.vercel

@@ -1,0 +1,21 @@
+# 실제 영수증 사진과 정답. 카드 번호 일부와 매장 정보가 찍혀 있다
+receipts/
+# 학습 자료와 결과. AI Hub 샘플 사진은 다시 배포하면 안 된다
+train/data/
+train/out*/
+train/영수증 샘플/
+# 화면 사진. 케이스를 쓸 때 골라 넣는다
+shots/
+# 프로토타입의 모델 파일은 web/public/models 와 같은 것이다
+prototype/models/
+*.bak.*
+# 환경과 만들어지는 것
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.env
+.env.local
+.env.*.local
+.vercel
+*.sqlite3

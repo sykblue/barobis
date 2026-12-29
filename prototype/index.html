@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>바로비스, 영수증 시세 비교</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <button class="logo" type="button" data-go="start" aria-label="바로비스 처음 화면으로">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9.5 8h5M9.5 12h5"/></svg>바로비스</button>
+  <nav aria-label="메뉴"><button type="button" data-go="history">지난 장보기</button><button type="button" id="nav-auth" data-go="login">로그인</button></nav>
+</div></header>
+
+<main>
+  <section class="screen" id="start" aria-labelledby="h-start">
+    <div class="hero">
+      <div>
+        <h1 id="h-start">영수증을 내면<br>비교 영수증을 끊어 드려요</h1>
+        <p class="lead">품목마다 전국 소매 평균 가격과 견줘 한 장으로 정리해요.</p>
+        <button class="drop" type="button" id="drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg>
+          <b>영수증 사진을 여기에 끌어다 놓으세요</b><span>눌러서 고를 수도 있어요</span>
+        </button>
+        <div class="cta">
+          <button class="btn primary only-m" type="button" id="shoot">영수증 찍기</button>
+          <button class="btn only-m" type="button" data-pick>사진에서 고르기</button>
+          <button class="btn primary only-pc" type="button" data-pick>사진 올리기</button>
+        </div>
+        <input type="file" id="file" accept="image/*,.heic,.heif" hidden>
+        <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+        <div class="links">
+          <button class="link" type="button" data-mock="0">예시 영수증으로 해 보기</button>
+          <button class="link" type="button" data-mock="1">다른 예시 영수증</button>
+          <button class="link" type="button" id="manual">사진 없이 직접 적기</button>
+        </div>
+        <p class="hint">사진은 이 기기 안에서만 읽고 저장하지 않아요.</p>
+      </div>
+      <div>
+        <p class="sample-cap">이런 영수증이 나와요. 아래는 예시예요</p>
+        <div class="paper"><div class="receipt" id="sample" aria-label="비교 영수증 예시"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen narrow" id="reading" aria-labelledby="h-reading" hidden>
+    <h1 id="h-reading">영수증을 읽고 있어요</h1>
+    <p class="lead" id="reading-status" aria-live="polite">읽을 준비를 하고 있어요.</p>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="read-wrap">
+      <div class="sk sk-photo" id="preview-sk" aria-hidden="true"></div>
+      <img id="preview" alt="올린 영수증 사진">
+      <ul class="reading" id="reading-list"></ul>
+    </div>
+    <div class="err" id="read-err" hidden><b id="err-title">품목을 읽지 못했어요</b><p class="hint" id="err-hint">사진이 흐리거나 영수증이 아닐 수 있어요. 다른 사진을 올리거나 직접 적어 주세요.</p>
+      <div class="cta"><button class="btn primary" type="button" data-go="start">다시 올리기</button><button class="btn" type="button" id="manual2">직접 적기</button></div></div>
+  </section>
+
+  <section class="screen" id="result" aria-labelledby="h-result" hidden>
+    <h1 class="vh" id="h-result">비교 영수증</h1>
+    <div class="result-top"><button class="link" type="button" data-go="start">처음으로</button><button class="link" type="button" id="photo-toggle" aria-expanded="false" aria-controls="photo-col">낸 영수증 보기</button></div>
+    <div class="result-grid" id="result-grid">
+      <div class="photo" id="photo-col">
+        <p class="label">낸 영수증</p>
+        <img id="photo" alt="올린 영수증 사진">
+        <details class="raw" id="raw-wrap" hidden><summary>읽은 글자 그대로 보기</summary><pre id="raw"></pre></details>
+      </div>
+      <div>
+        <div class="paper" id="paper"><article class="receipt" id="receipt" aria-live="polite"></article></div>
+        <p class="hint center">줄을 누르면 품목과 양, 가격을 고칠 수 있어요.</p>
+        <div class="region"><label for="region">비교할 지역</label><select id="region"></select><p class="hint" id="region-note" aria-live="polite"></p></div>
+        <p class="saved center" id="saved" aria-live="polite"></p>
+      </div>
+      <div class="side">
+        <p class="label">이 영수증</p>
+        <button class="btn primary" type="button" id="save">저장하기</button>
+        <button class="btn" type="button" id="download">그림으로 받기</button>
+        <button class="btn only-pc" type="button" data-go="start">다른 영수증</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen narrow" id="history" aria-labelledby="h-history" hidden>
+    <h1 id="h-history">지난 장보기</h1>
+    <p class="lead">장보기마다 평균과의 차이를 모아 봐요.</p>
+    <ul class="list" data-history></ul>
+    <p class="hint" id="history-hint"></p>
+    <div class="stack"><button class="btn primary wide" type="button" data-go="start">새 영수증 비교하기</button><button class="link" type="button" id="clear" hidden>기록 모두 지우기</button></div>
+  </section>
+
+  <section class="screen train" id="train" aria-labelledby="h-train" hidden>
+    <h1 id="h-train">학습 기록</h1>
+    <p class="lead">영수증 글자를 읽는 모델을 직접 학습해 본 기록입니다. 지금 이 사이트는 공개된 PP-OCR 한글 모델로 읽고, 직접 학습한 모델은 아직 쓰지 않습니다.</p>
+
+    <h2>두 모델을 같은 시험으로 견준 결과</h2>
+    <div class="scroll"><table class="tbl" id="t-compare"></table></div>
+    <p class="hint">세 시험 모두 실제 영수증이 아닙니다. 만든 줄은 직접 학습한 모델이 배운 것과 같은 방식으로 만든 그림이라, 그 모델에 유리한 시험입니다.</p>
+
+    <h2>같은 줄을 두 모델이 읽은 결과</h2>
+    <p>시험 그림에서 잘라 낸 줄입니다. 두 모델이 다르게 읽은 글자에 밑줄을 그었습니다. 어느 쪽이 맞는지는 왼쪽 그림과 견줘 보면 됩니다.</p>
+    <div class="scroll"><table class="tbl" id="t-lines"></table></div>
+    <button class="btn" type="button" id="live">이 브라우저에서 지금 다시 읽기</button>
+    <p class="hint" id="live-note" aria-live="polite">위 표는 미리 읽혀 둔 결과입니다. 버튼을 누르면 두 모델을 받아 이 기기에서 직접 읽습니다. 처음 한 번은 32MB를 받습니다.</p>
+
+    <h2>학습하는 동안 정확도가 오른 모습</h2>
+    <p id="curve-lead"></p>
+    <div class="chart" id="chart"></div>
+    <details class="raw"><summary>그림의 값을 표로 보기</summary><div class="scroll"><table class="tbl" id="t-curve"></table></div></details>
+
+    <h2>학습에 쓴 자료</h2>
+    <div class="two">
+      <div><h3>글꼴로 그린 줄</h3><div class="samples" id="synth"></div><p class="hint" id="synth-note"></p></div>
+      <div><h3>공개 OCR 샘플에서 자른 줄</h3><ul class="count" id="aihub"></ul><p class="hint">영수증이 아닙니다. 은행, 보험, 증권 서류에 손으로 쓴 글씨와 영문 무역 서류입니다. 내려받은 그림은 다시 배포할 수 없어 싣지 않고 개수만 적습니다.</p></div>
+    </div>
+
+    <h2>아직 모르는 것</h2>
+    <p>실제 영수증 사진으로는 한 장도 재지 못했습니다. 사진이 모이면 두 모델을 견줘 더 나은 쪽을 씁니다.</p>
+  </section>
+
+  <section class="screen narrow" id="login" aria-labelledby="h-login" hidden>
+    <h1 id="h-login">로그인</h1>
+    <p class="lead">로그인하면 지난 장보기를 다른 기기에서도 볼 수 있어요. 비밀번호는 없고, 메일로 온 링크를 누르면 로그인돼요.</p>
+    <form id="login-form" novalidate>
+      <label class="one">이메일 주소<input type="email" id="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required></label>
+      <p class="msg" id="login-msg" aria-live="polite"></p>
+      <div class="stack"><button class="btn primary wide" type="submit" id="send">로그인 링크 받기</button><button class="link" type="button" data-go="start">로그인하지 않고 계속 쓰기</button></div>
+    </form>
+    <p class="hint">로그인하지 않아도 비교는 끝까지 할 수 있고, 기록은 이 기기에만 저장돼요. 계정에는 날짜, 품목 수, 평균과의 차이만 저장해요.</p>
+  </section>
+
+  <section class="screen narrow" id="sent" aria-labelledby="h-sent" hidden>
+    <h1 id="h-sent">메일을 보냈어요</h1>
+    <p class="lead" id="sent-lead"></p>
+    <div class="stack"><button class="btn primary wide" type="button" data-go="start">처음 화면으로</button><button class="btn wide" type="button" data-go="login">다른 주소로 다시 보내기</button></div>
+  </section>
+
+  <section class="screen narrow" id="account" aria-labelledby="h-account" hidden>
+    <h1 id="h-account">내 계정</h1>
+    <p class="lead" id="account-lead"></p>
+    <div class="box" id="move-box" hidden><b id="move-title"></b><p class="hint">계정으로 옮기면 다른 기기에서도 볼 수 있어요.</p><div class="stack" style="margin-top:16px"><button class="btn wide" type="button" id="move">계정으로 옮기기</button></div></div>
+    <p class="msg" id="account-msg" aria-live="polite"></p>
+    <ul class="list" data-history></ul>
+    <div class="stack"><button class="link" type="button" id="logout">로그아웃</button></div>
+  </section>
+</main>
+
+<footer class="foot"><div class="foot-in">
+  <div>
+    <p>평균 가격은 농산물유통정보 일일 소매 평균이에요. <span id="price-note"></span></p>
+    <p>2027년 1월 완성을 목표로 만들고 있는 서비스예요.</p>
+  </div>
+  <nav aria-label="더 보기"><button type="button" data-go="train">읽기 모델 기록</button><a id="maker" href="https://portfolio-2026-mu-eight-37.vercel.app/">만든 사람</a></nav>
+</div></footer>
+
+<script src="samples/samples.js"></script>
+<script src="data.js"></script>
+<script src="match.js"></script>
+<script src="train_data.js"></script>
+<script src="parse.js"></script>
+<script src="ocr.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 평균 가격은 농산물유통정보(KAMIS) 일일 소매 평균이다. 같은 주소의 /api/kamis 에서 새로 받고, 못 받으면 data.js 에 받아 둔 값을 쓴다.
+const DATA = window.BARO_DATA, M = BaroMatch.make(DATA);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = (n) => Math.round(n).toLocaleString('ko-KR');
+const won = (n) => num(n) + '원';
+const sign = (p) => (p > 0 ? '+' : '') + p + '%';
+const cls = (p) => p > 0 ? 'up' : p < 0 ? 'down' : '';
+const day = (iso) => { const d = new Date(iso); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+// 1500g 은 1.5kg 으로 적는다
+const qty = (a, u) => u === 'g' && a >= 1000 ? +(a / 1000).toFixed(2) + 'kg' : u === 'ml' && a >= 1000 ? +(a / 1000).toFixed(2) + 'L' : a + u;
+let prices = DATA.snapshot, priceDay = DATA.snapshotDay;
+const priceNote = (live) => { $('#price-note').textContent = `기준일은 ${day(priceDay)}이에요${live ? '' : ', 받아 둔 값이에요'}.`; };
+priceNote(false);
+// 지역을 고르면 그 지역의 소매 평균과 견준다. 그 지역에 값이 없는 품목은 전국 평균으로 견주고 그렇게 적는다
+const REGIONS = {'1101':'서울','2100':'부산','2200':'대구','2300':'인천','2401':'광주','2501':'대전','2601':'울산','2701':'세종','3111':'수원','3112':'성남','3138':'고양','3145':'용인','3211':'춘천','3214':'강릉','3311':'청주','3411':'천안','3511':'전주','3613':'순천','3711':'포항','3714':'안동','3814':'창원','3911':'제주'};
+let region = '', regionPrices = null, regionBusy = false;
+try { const r = localStorage.getItem('baro-region'); if (REGIONS[r]) region = r; } catch (e) {}
+const online = /^https?:$/.test(location.protocol);
+const getJSON = (url, ms) => online ? fetch(url, {signal: AbortSignal.timeout(ms)}).then(r => r.ok ? r.json() : Promise.reject(new Error(url + ' ' + r.status))) : Promise.reject(new Error('파일로 열림'));
+// 시세 응답을 이름 → {unit, price, day} 로 바꾼다. 전 품목 함수와 예전 함수의 응답을 둘 다 받는다
+function toPrices(j){
+  const got = {};
+  for (const x of j.price) {
+    if (x.product_cls_code !== '01' || got[x.productName]) continue;
+    const v = [x.dpr1, x.dpr2].find(p => /^[\d,]+$/.test(String(p)));
+    if (v && M.base(x.unit)) got[x.productName] = {unit: x.unit, price: Number(v.replace(/,/g, '')), day: x.lastest_day};
+  }
+  return got;
+}
+function refresh(){ renderSample(); renderRegion(); if (!$('#result').hidden) renderReceipt(); }
+// 전 품목 함수를 먼저 부르고, 안 되면 주요 품목만 주는 예전 함수, 그것도 안 되면 받아 둔 값을 쓴다
+getJSON('/api/kamis-all', 12000).catch(() => getJSON('/api/kamis', 8000)).then(j => {
+  const got = toPrices(j);
+  if (Object.keys(got).length < 20) throw new Error('시세 품목이 너무 적다');
+  prices = got; priceDay = Object.values(got).map(p => p.day).sort().pop(); priceNote(true); refresh();
+}).catch(() => {});
+async function loadRegion(){
+  regionPrices = null;
+  if (!region) { refresh(); return; }
+  regionBusy = true; refresh();
+  try { const got = toPrices(await getJSON('/api/kamis-all?region=' + region, 15000)); if (Object.keys(got).length >= 20) regionPrices = got; } catch (e) { console.error(e); }
+  regionBusy = false; refresh();
+}
+// 고른 지역의 값을 먼저 찾고, 없으면 전국 평균을 쓴다. where 에 어느 쪽 값인지 남긴다
+const P = (it) => {
+  if (!it.match) return null;
+  const r = regionPrices && M.priceOf(it.match, regionPrices, it.amount, it.raw);
+  if (r) return {...r, where: REGIONS[region]};
+  const n = M.priceOf(it.match, prices, it.amount, it.raw);
+  return n && {...n, where: regionPrices ? '전국' : ''};
+};
+function renderRegion(){
+  const sel = $('#region'); if (!sel) return;
+  if (!sel.options.length) sel.innerHTML = '<option value="">전국 평균</option>' + Object.entries(REGIONS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  sel.value = region; sel.disabled = regionBusy;
+  $('#region-note').textContent = regionBusy ? `${REGIONS[region]} 시세를 받고 있어요.` : region && !regionPrices ? `${REGIONS[region]} 시세를 받지 못해 전국 평균과 견줬어요.` : '';
+}
+const ITEM_NAMES = Object.keys(DATA.items).sort((a, b) => a.localeCompare(b, 'ko'));
+const srcName = (s) => { const [a, b] = s.split('/'); return a === b || !b ? a : a + ' ' + b; };
+let items = [], rawText = '';
+// 백엔드가 켜져 있으면 사진을 내 PC의 백엔드로 보내 읽는다. 꺼져 있으면 브라우저 안에서 읽는다
+const API = 'http://127.0.0.1:8000';
+let backend = false;
+fetch(API + '/api/health', {signal: AbortSignal.timeout(1500)}).then(r => r.json()).then(j => {
+  backend = !!j.ok; console.info(`읽기 도구: 백엔드 ${j.engine}, 배운 이름 ${j.learned}개`);
+}).catch(() => { console.info('읽기 도구: 브라우저 안 PP-OCR 한글'); });
+// 기록은 이 기기의 브라우저에만 둔다. 사진과 품목 이름은 넣지 않고 날짜, 품목 수, 평균과의 차이만 남긴다
+const HKEY = 'barobis.history.v1';
+let history = [], remote = [], user = null;
+try { history = JSON.parse(localStorage.getItem(HKEY) || '[]').filter(h => h && h.date && Number.isFinite(h.diff)); } catch (e) { history = []; }
+const keep = () => { try { localStorage.setItem(HKEY, JSON.stringify(history.slice(0, 50))); return true; } catch (e) { return false; } };
+
+function go(id){
+  if (id === 'account' && !user) id = 'login';
+  document.querySelectorAll('.screen').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('.top nav button').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.body.classList.toggle('on-result', id === 'result');
+  if (id === 'history' || id === 'account') renderHistory();
+  if (id === 'login'){ $('#login-msg').textContent = ''; }
+  if (id === 'train') renderTrain();
+  const h = document.querySelector('#' + id + ' h1'); h.tabIndex = -1; h.focus({preventScroll:true}); scrollTo(0, 0);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+const SK_TRIPS = [[112, 76], [104, 84], [120, 70]].map(([a, b]) => `<li class="sk-row" aria-hidden="true"><span><i class="sk" style="width:${a}px;height:16px"></i><i class="sk" style="width:${b}px;margin-top:8px"></i></span><i class="sk" style="width:44px;height:16px"></i></li>`).join('');
+let remoteLoading = false;
+function renderHistory(){
+  const list = user ? remote : history;
+  $('#history-hint').textContent = user ? '계정에 저장한 기록이에요. 날짜, 품목 수, 평균과의 차이만 저장해요.' : '기록은 이 기기의 브라우저에만 저장돼요. 날짜, 품목 수, 평균과의 차이만 남기고 사진과 품목 이름은 남기지 않아요. 로그인하면 다른 기기에서도 볼 수 있어요.';
+  document.querySelectorAll('[data-history]').forEach(ul => {
+    ul.toggleAttribute('aria-busy', !!user && remoteLoading);
+    // 계정의 기록을 불러오는 동안에는 기록 줄의 자리를 회색 줄로 보여 준다
+    ul.innerHTML = user && remoteLoading ? SK_TRIPS : list.length ? list.map(h => `<li><span><b>${day(h.date)} 장보기</b><small>품목 ${h.count}개 비교</small></span><span class="d ${cls(h.diff)}">${sign(h.diff)}</span></li>`).join('') : '<li class="empty">아직 기록이 없어요.</li>';
+  });
+  $('#clear').hidden = !!user || !history.length;
+}
+
+// ----- 영수증 글자에서 품목 뽑기 -----
+// 이름에 적힌 양을 시세 단위로 바꾼다. 못 바꾸면 양을 비워 두고 사용자가 적게 한다
+function fill(it){
+  const p = P({match: it.match, raw: it.raw});
+  const a = p ? M.amountOf(it.raw, p.u) : {amount: 1, seen: ''};
+  it.amount = a.amount === null ? null : a.amount * (it.qty || 1); it.seen = a.seen;
+  return it;
+}
+// 아이폰 사진(HEIC)은 크롬과 엣지가 열지 못한다. 파일 머리의 표시를 보고 HEIC 이면 이 기기 안에서 JPEG 로 바꾼다. 바꾸는 도구는 그때만 받는다
+const HEIC_LIB = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+async function isHeic(f){
+  const b = new Uint8Array(await f.slice(0, 12).arrayBuffer()), s = String.fromCharCode(...b.slice(4, 12));
+  return /^ftyp(heic|heix|hevc|hevx|heim|heis|mif1|msf1)/.test(s);
+}
+async function toJpeg(f){
+  if (!window.heic2any) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = HEIC_LIB; s.onload = ok; s.onerror = () => no(new Error('변환 도구를 받지 못했다')); document.head.appendChild(s); });
+  const out = await window.heic2any({blob: f, toType: 'image/jpeg', quality: 0.92});
+  return Array.isArray(out) ? out[0] : out;
+}
+const isPhoto = (f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name);
+function readFail(title, hint){ $('#err-title').textContent = title; $('#err-hint').textContent = hint; $('#read-err').hidden = false; }
+// ----- 읽기: 브라우저 안에서 글자를 읽는다. 사진은 밖으로 보내지 않는다 -----
+const SK_STEPS = [[64, 120], [72, 150], [88, 96], [84, 132], [72, 110], [60, 140]].map(([a, b]) => `<li class="step sk-row" aria-hidden="true"><i class="sk" style="width:${a}px"></i><i class="sk" style="width:${b}px"></i></li>`).join('');
+function skDone(){ document.querySelectorAll('#reading-list .sk-row').forEach(li => li.remove()); $('#reading-list').removeAttribute('aria-busy'); $('#preview-sk').hidden = true; }
+async function readImage(src){
+  go('reading');
+  $('#read-err').hidden = true; $('#bar').style.width = '0'; $('#preview').hidden = true; $('#preview-sk').hidden = false;
+  // 읽는 동안에는 나올 내용의 자리를 회색 줄로 먼저 보여 준다. 다 읽으면 실제 내용으로 바뀐다
+  $('#reading-list').innerHTML = SK_STEPS; $('#reading-list').setAttribute('aria-busy', 'true');
+  const status = $('#reading-status');
+  if (typeof src !== 'string' && await isHeic(src)){
+    status.textContent = '아이폰 사진을 읽을 수 있는 형식으로 바꾸고 있어요.';
+    try { src = await toJpeg(src); }
+    catch (e) { console.error(e); status.textContent = '사진을 열지 못했어요.'; skDone(); readFail('사진 형식을 바꾸지 못했어요', '아이폰 사진 형식인 HEIC를 이 기기에서 바꾸지 못했어요. 인터넷 연결을 확인하고 다시 올리거나, 사진을 JPG로 저장해서 올려 주세요.'); return; }
+  }
+  $('#preview').src = typeof src === 'string' ? src : URL.createObjectURL(src); $('#preview').hidden = false; $('#preview-sk').hidden = true;
+  status.textContent = '읽을 준비를 하고 있어요. 처음에는 조금 걸려요.';
+  let done = false;
+  if (backend){
+    try {
+      status.textContent = '사진을 다듬고 글자를 읽고 있어요.';
+      $('#bar').style.width = '35%';
+      const fd = new FormData();
+      fd.append('image', typeof src === 'string' ? await (await fetch(src)).blob() : src, 'receipt');
+      const res = await fetch(API + '/api/ocr', {method:'POST', body:fd});
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error || '읽기 실패');
+      rawText = j.lines.map(l => l.text).join('\n');
+      items = j.items.map(it => fill({raw:it.raw, match:DATA.items[it.match] ? it.match : '', orig:it.match, price:it.price, how:it.how, unsure:it.unsure || !it.raw, qty:it.qty || 1}));
+      if (j.preview) $('#preview').src = j.preview;
+      // 전처리와 읽기 단계를 그대로 보여 준다
+      $('#reading-list').innerHTML = j.steps.map(st => `<li class="step"><b>${esc(st.name)}</b><span>${esc(st.detail)}</span></li>`).join('');
+      done = true;
+    } catch (e) { console.error(e); status.textContent = '브라우저 안에서 다시 읽고 있어요.'; }
+  }
+  if (!done) try {
+    // 사진을 다듬고 글자를 읽는 일을 모두 브라우저 안에서 한다. 사진은 밖으로 보내지 않는다
+    const blob = typeof src === 'string' ? await (await fetch(src)).blob() : src;
+    const r = await BaroOCR.read(blob, (msg, k) => { status.textContent = msg; $('#bar').style.width = Math.round(k * 100) + '%'; });
+    rawText = r.lines.map(l => l.text).join('\n');
+    items = r.items.map(it => { const g = M.match(it.raw); return fill({raw:it.raw, match:g.item, how:g.how, price:it.price, qty:it.qty || 1, unsure:it.score < 0.6 || !it.raw}); });
+    $('#preview').src = r.preview.toDataURL('image/jpeg', 0.8);
+    $('#reading-list').innerHTML = r.steps.map(st => `<li class="step"><b>${esc(st.name)}</b><span>${esc(st.detail)}</span></li>`).join('');
+    console.info('읽기 시간(ms)', r.ms);
+  } catch (e) { rawText = ''; items = []; console.error(e); }
+  $('#bar').style.width = '100%'; skDone();
+  if (!items.length){
+    status.textContent = '읽기를 마쳤어요.';
+    // 글자는 읽었는데 품목이 없으면 합계만 찍힌 카드 전표일 가능성이 크다
+    if (/합\s*계|승\s*인|가맹점|거래|결제/.test(rawText)) readFail('품목이 적힌 영수증이 아니에요', '합계만 찍힌 카드 전표에는 비교할 품목이 없어요. 품목과 가격이 줄마다 적힌 영수증을 올려 주세요.');
+    else readFail('품목을 읽지 못했어요', '사진이 흐리거나 영수증이 아닐 수 있어요. 다른 사진을 올리거나 직접 적어 주세요.');
+    return;
+  }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; i < items.length; i++){
+    $('#reading-list').insertAdjacentHTML('beforeend', `<li><span>${esc(items[i].raw) || '이름을 읽지 못한 줄'}</span><span>${won(items[i].price)}</span></li>`);
+    status.textContent = `품목 ${i + 1}개를 읽었어요.`;
+    if (!reduce) await new Promise(r => setTimeout(r, 220));
+  }
+  if (!reduce) await new Promise(r => setTimeout(r, 400));
+  openResult($('#preview').src, -1);
+}
+const pick = (input) => (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) readImage(f); };
+$('#file').addEventListener('change', pick()); $('#camera').addEventListener('change', pick());
+document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => $('#file').click()));
+$('#shoot').addEventListener('click', () => $('#camera').click());
+const drop = $('#drop');
+drop.addEventListener('click', () => $('#file').click());
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { const f = [...e.dataTransfer.files].find(isPhoto); if (f) readImage(f); });
+document.querySelectorAll('[data-mock]').forEach(b => b.addEventListener('click', () => readImage(window.MOCK_RECEIPTS[b.dataset.mock])));
+const manual = () => { rawText = ''; items = [{raw:'', match:'', amount:1, price:0}]; openResult('', 0); };
+$('#manual').addEventListener('click', manual); $('#manual2').addEventListener('click', manual);
+
+// ----- 비교 영수증: 확인 화면을 따로 두지 않고, 영수증의 줄을 눌러 그 자리에서 고친다 -----
+const ready = (it) => !!(it.match && P(it) && it.price > 0 && it.amount > 0);
+const why = (it) => { const p = P(it); return !it.match ? (it.raw ? '시세 자료가 없어 비교하지 않아요' : '품목을 골라 주세요') : !p ? '오늘 시세 자료가 없어요' : !(it.amount > 0) ? `양을 ${p.u} 단위로 적어 주세요` : '가격을 적어 주세요'; };
+function calc(list){
+  const used = list.filter(ready).map(it => { const p = P(it); const avg = p.price * it.amount / p.per; return {it, p, avg, pct: Math.round((it.price - avg) / avg * 100)}; });
+  const paid = used.reduce((s, x) => s + x.it.price, 0), avg = used.reduce((s, x) => s + x.avg, 0);
+  return {used, paid, avg, pct: used.length ? Math.round((paid - avg) / avg * 100) : 0};
+}
+const totalText = (c) => c.pct === 0 && Math.round(c.paid - c.avg) === 0 ? '평균과 같아요' : `${won(Math.abs(c.paid - c.avg))} ${c.paid >= c.avg ? '더 냈어요' : '덜 냈어요'} ${sign(c.pct)}`;
+let editing = -1, last = null, savedOnce = false;
+// live 가 참이면 줄을 눌러 고칠 수 있는 영수증, 거짓이면 보기만 하는 영수증을 만든다
+function receiptHTML(list, live, sub){
+  const c = calc(list), by = new Map(c.used.map(x => [x.it, x])), other = c.used.filter(x => x.p.where === '전국').length;
+  const rows = list.map((it, i) => {
+    const x = by.get(it), p = P(it);
+    const title = x ? `${esc(it.match)} ${qty(it.amount, p.u)}` : esc(it.raw || it.match) || '직접 적은 품목';
+    const note = !live || it.checked ? '' : !it.raw && it.price ? '이름을 읽지 못했어요' : it.unsure ? '글자가 흐려요. 눌러서 확인해 주세요' : it.how === '비슷한 이름' && it.match ? '비슷한 이름으로 맞췄어요. 눌러서 확인해 주세요' : '';
+    const cells = `<span class="n"><b>${title}</b>${note ? `<small class="warn">${note}</small>` : ''}</span>` + (x ? `<span class="v">${num(it.price)}</span><span class="v">${num(x.avg)}</span><span class="v d ${cls(x.pct)}">${sign(x.pct)}</span>` : `<span class="v why">${why(it)}</span>`);
+    if (!live) return `<li class="${x ? '' : 'off'}"><div class="r-row">${cells}</div></li>`;
+    const open = editing === i;
+    const need = it.match && p && !(it.amount > 0) ? `<p class="warn">${it.seen ? `영수증에 적힌 양은 ${esc(it.seen)}예요. 시세는 ${p.u} 기준이라 양을 ${p.u} 단위로 적어 주세요.` : `양이 적혀 있지 않아요. 양을 ${p.u} 단위로 적어 주세요.`}</p>` : '';
+    const edit = !open ? '' : `<div class="r-edit" id="edit-${i}">
+      <p>${it.raw ? `영수증에 적힌 이름 <b>${esc(it.raw)}</b>` : '직접 적는 품목이에요'}</p>
+      <div class="fields">
+        <label>비교할 품목<select data-match="${i}"><option value="">시세 자료 없음</option>${ITEM_NAMES.map(k => `<option${k === it.match ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
+        <label>양${p ? ', ' + p.u : ''}<input type="number" inputmode="decimal" min="0" step="any" value="${it.amount > 0 ? it.amount : ''}" data-amount="${i}"${p ? '' : ' disabled'}></label>
+        <label>가격, 원<input type="number" inputmode="numeric" min="0" step="10" value="${it.price || ''}" data-price="${i}"></label>
+      </div>
+      ${need}
+      <p style="margin-top:8px">${it.match && !p ? '오늘 시세 자료에 이 품목이 없어 비교에서 빠져요.' : it.match ? `시세 기준은 ${p.where ? esc(p.where) + ' ' : ''}${esc(srcName(p.src))} ${esc(p.unit)} ${won(p.price)}이에요.` : '시세 자료가 없는 품목은 비교에서 빠져요.'}</p>
+      <div class="r-edit-btns"><button type="button" data-del="${i}">이 줄 빼기</button><button type="button" data-close="${i}">다 고쳤어요</button></div>
+    </div>`;
+    return `<li class="${x ? '' : 'off'}"><button type="button" class="r-row" data-row="${i}" aria-expanded="${open}"${open ? ` aria-controls="edit-${i}"` : ''}>${cells}</button>${edit}</li>`;
+  }).join('');
+  return `<p class="r-title">바로비스 비교 영수증</p><p class="r-sub">${sub}, 품목 ${c.used.length}개 비교</p><hr class="r-cut">
+    <div class="r-cols" aria-hidden="true"><span>품목</span><span>내 가격</span><span>평균</span><span>차이</span></div>
+    <ul>${rows}</ul>${live ? '<button class="r-add" type="button" id="add">품목 추가</button>' : ''}<hr class="r-cut">
+    <dl class="r-sum"><dt>내가 낸 값</dt><dd>${won(c.paid)}</dd><dt>평균이었다면</dt><dd>${won(c.avg)}</dd></dl><hr class="r-cut">
+    ${c.used.length ? `<p class="r-total"><span>평균보다</span><span class="${cls(c.pct)}">${totalText(c)}</span></p>` : '<p class="r-total none">아직 비교할 수 있는 품목이 없어요. 줄을 눌러 품목과 양, 가격을 적어 주세요.</p>'}<hr class="r-cut">
+    <p class="r-foot">평균 가격 출처는 농산물유통정보 일일 소매 평균, ${regionPrices ? REGIONS[region] + ' 기준, ' : ''}기준일 ${day(priceDay)}${other ? `<br>${REGIONS[region]}에 값이 없는 ${other}개 품목은 전국 평균과 견줬어요` : ''}</p>`;
+}
+function renderReceipt(){
+  const c = calc(items);
+  $('#receipt').innerHTML = receiptHTML(items, true, `${day(new Date())} 장보기`);
+  last = {count: c.used.length, diff: c.pct};
+  $('#save').disabled = savedOnce || !c.used.length; $('#download').disabled = !c.used.length;
+}
+// 첫 화면의 예시 영수증. 낸 값은 예시이고 평균은 실제 시세로 계산한다
+const SAMPLE = [{raw:'양파 1.5kg', match:'양파', amount:1500, price:4200}, {raw:'깐마늘 300g', match:'마늘', amount:300, price:3980}, {raw:'사과 5개', match:'사과', amount:5, price:9900}, {raw:'대파 1단', match:'대파', amount:null, price:2480}];
+function renderSample(){ $('#sample').innerHTML = receiptHTML(SAMPLE, false, '예시 장보기'); }
+renderSample();
+$('#region').addEventListener('change', (e) => { region = e.target.value; try { localStorage.setItem('baro-region', region); } catch (err) {} loadRegion(); });
+renderRegion(); if (region) loadRegion();
+function openResult(photo, edit){
+  editing = edit; savedOnce = false; $('#saved').textContent = '';
+  $('#photo').src = photo || ''; $('#result-grid').classList.toggle('no-photo', !photo); $('#photo-col').hidden = !photo; $('#photo-toggle').hidden = !photo;
+  $('#photo-col').classList.remove('show'); $('#photo-toggle').setAttribute('aria-expanded', 'false');
+  $('#raw-wrap').hidden = !rawText; $('#raw').textContent = rawText;
+  renderReceipt(); go('result');
+  const paper = $('#paper'); paper.classList.remove('fresh'); void paper.offsetWidth; paper.classList.add('fresh');
+}
+$('#photo-toggle').addEventListener('click', () => { const on = $('#photo-col').classList.toggle('show'); $('#photo-toggle').setAttribute('aria-expanded', on); $('#photo-toggle').textContent = on ? '낸 영수증 접기' : '낸 영수증 보기'; });
+$('#receipt').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'add'){ items.push({raw:'', match:'', amount:1, price:0}); editing = items.length - 1; }
+  else if (t.dataset.row !== undefined){ const i = Number(t.dataset.row); if (editing >= 0 && items[editing]) items[editing].checked = true; editing = editing === i ? -1 : i; }
+  else if (t.dataset.del !== undefined){ items.splice(Number(t.dataset.del), 1); editing = -1; }
+  else if (t.dataset.close !== undefined){ items[Number(t.dataset.close)].checked = true; editing = -1; }
+  else return;
+  const back = t.dataset.close !== undefined ? t.dataset.close : null;
+  renderReceipt();
+  const f = editing >= 0 ? $(`#edit-${editing} select`) : back !== null ? $(`[data-row="${back}"]`) : null; if (f) f.focus();
+});
+$('#receipt').addEventListener('change', (e) => {
+  const t = e.target, key = ['match', 'amount', 'price'].find(k => t.dataset[k] !== undefined); if (!key) return;
+  const it = items[t.dataset[key]];
+  if (key === 'match'){ it.match = t.value; it.how = ''; fill(it); }
+  else it[key] = Math.max(0, Number(t.value) || 0);
+  savedOnce = false; $('#saved').textContent = '';
+  renderReceipt();
+  const next = $(`#edit-${editing} [data-${key}]`); if (next) next.focus();
+});
+
+$('#save').addEventListener('click', async () => {
+  $('#save').disabled = true; savedOnce = true;
+  // 확인한 이름과 품목 짝을 백엔드에 보내 배우게 한다. 사진은 보내지 않는다
+  if (backend) fetch(API + '/api/learn', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({pairs: items.filter(it => it.raw).map(it => ({raw:it.raw, match:it.match}))})}).catch(() => {});
+  if (user){
+    const { error } = await sb.from('brv_trips').insert({item_count:last.count, diff_pct:last.diff});
+    if (!error){ await loadRemote(); $('#saved').textContent = '내 계정에 저장했어요. 지난 장보기에서 볼 수 있어요.'; return; }
+    console.error(error); $('#saved').textContent = '계정에 저장하지 못해 이 기기에 저장했어요.';
+    history.unshift({date:new Date().toISOString(), ...last}); keep(); return;
+  }
+  history.unshift({date:new Date().toISOString(), ...last});
+  $('#saved').textContent = keep() ? '이 기기에 저장했어요. 로그인하면 다른 기기에서도 볼 수 있어요.' : '이 브라우저는 저장을 막아 두어, 창을 닫으면 기록이 사라져요.';
+});
+
+// ----- 그림으로 받기: 비교 영수증을 그림 파일로 그린다. 화면을 찍는 도구를 쓰지 않고 직접 그려 글자가 또렷하다 -----
+async function receiptImage(){
+  const c = calc(items), css = getComputedStyle(document.documentElement), col = (n) => css.getPropertyValue(n).trim();
+  const ink = col('--color-ink'), sub = col('--color-sub'), font = (w, s) => `${w} ${s}px Pretendard, "Noto Sans KR", sans-serif`;
+  await Promise.all([document.fonts.load(font(700, 20)), document.fonts.load(font(400, 14))]).catch(() => {});
+  const skipped = items.filter(it => !ready(it) && (it.raw || it.match));
+  const W = 440, PAD = 28, k = 2, H = 150 + (c.used.length + skipped.length) * 30 + 190;
+  const cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k;
+  const g = cv.getContext('2d'); g.scale(k, k); g.fillStyle = col('--color-surface'); g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
+  let y = 44;
+  const text = (s, x, w, s2, color, align) => { g.font = font(w, s2); g.fillStyle = color; g.textAlign = align || 'left'; g.fillText(s, x, y); };
+  const cut = () => { g.save(); g.strokeStyle = col('--color-dash'); g.lineWidth = 1.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(PAD, y); g.lineTo(W - PAD, y); g.stroke(); g.restore(); };
+  const X = [PAD, W - PAD - 130, W - PAD - 62, W - PAD];
+  text('바로비스 비교 영수증', W / 2, 700, 19, ink, 'center'); y += 26;
+  text(`${day(new Date())} 장보기, 품목 ${c.used.length}개 비교`, W / 2, 400, 13, sub, 'center'); y += 26; cut(); y += 22;
+  text('품목', X[0], 400, 12, sub); text('내 가격', X[1], 400, 12, sub, 'right'); text('평균', X[2], 400, 12, sub, 'right'); text('차이', X[3], 400, 12, sub, 'right'); y += 28;
+  for (const x of c.used){
+    text(`${x.it.match} ${qty(x.it.amount, x.p.u)}`, X[0], 600, 14, ink); text(num(x.it.price), X[1], 400, 14, ink, 'right'); text(num(x.avg), X[2], 400, 14, ink, 'right');
+    text(sign(x.pct), X[3], 700, 14, x.pct > 0 ? col('--color-up') : x.pct < 0 ? col('--color-down') : ink, 'right'); y += 30;
+  }
+  for (const it of skipped){ text(it.raw || it.match, X[0], 400, 14, sub); text('비교 안 함', X[3], 400, 12, sub, 'right'); y += 30; }
+  y -= 6; cut(); y += 26;
+  text('내가 낸 값', X[0], 400, 14, ink); text(won(c.paid), X[3], 400, 14, ink, 'right'); y += 28;
+  text('평균이었다면', X[0], 400, 14, ink); text(won(c.avg), X[3], 400, 14, ink, 'right'); y += 24; cut(); y += 30;
+  text('평균보다', X[0], 700, 19, ink); text(totalText(c), X[3], 700, 19, c.pct > 0 ? col('--color-up') : c.pct < 0 ? col('--color-down') : ink, 'right'); y += 28; cut(); y += 24;
+  text(`평균 가격 출처는 농산물유통정보 일일 소매 평균, 기준일 ${day(priceDay)}`, W / 2, 400, 12, sub, 'center');
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+$('#download').addEventListener('click', async () => {
+  const blob = await receiptImage(), a = document.createElement('a'), d = new Date();
+  a.href = URL.createObjectURL(blob); a.download = `바로비스-비교영수증-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.png`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  $('#saved').textContent = '비교 영수증을 그림 파일로 받았어요.';
+});
+
+// ----- 학습 기록: tools/make_train_report.py 가 만든 train_data.js 를 그대로 보여 준다 -----
+const TR = window.BARO_TRAIN;
+// 두 글을 견줘 서로 다른 글자에 밑줄을 긋는다. 가장 긴 같은 부분(LCS)을 뺀 나머지가 다른 글자다
+function markDiff(a, b){
+  const n = a.length, m = b.length, d = Array.from({length:n + 1}, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+  let i = 0, j = 0, out = '';
+  while (i < n){
+    if (j < m && a[i] === b[j]){ out += esc(a[i]); i++; j++; }
+    else if (j < m && d[i][j + 1] >= d[i + 1][j]) j++;
+    else { out += a[i] === ' ' ? ' ' : '<mark>' + esc(a[i]) + '</mark>'; i++; }   // 띄어쓰기 차이는 표시하지 않는다
+  }
+  return out.replace(/<\/mark><mark>/g, '');
+}
+function renderLines(rows){
+  $('#t-lines').innerHTML = '<thead><tr><th>줄 그림</th><th>직접 학습</th><th>PP-OCR 한글</th></tr></thead><tbody>' + rows.map(r =>
+    `<tr><td><img src="${r.img}" alt="영수증에서 자른 글자 줄"></td><td data-m="직접 학습">${markDiff(r.custom, r.ppocr) || '읽지 못함'}${r.cms != null ? `<span class="ms">${r.cms}ms</span>` : ''}</td><td data-m="PP-OCR 한글">${markDiff(r.ppocr, r.custom) || '읽지 못함'}${r.pms != null ? `<span class="ms">${r.pms}ms</span>` : ''}</td></tr>`).join('') + '</tbody>';
+}
+function renderChart(){
+  // 그림을 놓을 폭에 맞춰 그린다. 줄여서 넣으면 글자가 작아져 못 읽는다. 좁은 화면에서는 선 이름을 그림 아래에 적는다
+  const W = Math.max(300, Math.min(700, $('#chart').clientWidth - 24)), narrow = W < 520, H = narrow ? 240 : 300, L = 36, R = narrow ? 34 : 122, T = 14, B = 34, runs = TR.curves, xs = runs.flatMap(r => r.points.map(p => p.step)), xmax = Math.max(...xs);
+  const ymin = 0.6, X = (s) => L + (W - L - R) * s / xmax, Y = (v) => T + (H - T - B) * (1 - (Math.max(ymin, v) - ymin) / (1 - ymin));
+  const color = ['var(--color-sub)', 'var(--color-down)', 'var(--color-accent)'];
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="학습 걸음에 따른 줄 정확도. 값은 아래 표에 있습니다">`;
+  for (const v of [0.6, 0.7, 0.8, 0.9, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--color-line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  for (let k = 0; k <= xmax; k += narrow ? 4000 : 2000) s += `<text x="${X(k)}" y="${H - 12}" text-anchor="middle">${k.toLocaleString()}</text>`;
+  s += `<text x="${W - R}" y="${H - 12}" text-anchor="start" dx="${narrow ? 6 : 30}">걸음</text>`;
+  const ends = runs.map((r, i) => ({i, y: Y(r.points[r.points.length - 1].line)})).sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 15) ends[k].y = ends[k - 1].y + 15;   // 끝 이름표가 겹치지 않게 벌린다
+  runs.forEach((r, i) => {
+    const pts = (r.start ? [{step:r.start, line:runs[0].points[runs[0].points.length - 1].line}] : []).concat(r.points);
+    s += `<polyline fill="none" stroke="${color[i]}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(p => X(p.step) + ',' + Y(p.line)).join(' ')}"/>`;
+    s += pts.map(p => `<circle cx="${X(p.step)}" cy="${Y(p.line)}" r="3" fill="${color[i]}"><title>${r.name}, ${p.step.toLocaleString()}걸음, 줄 정확도 ${p.line.toFixed(3)}</title></circle>`).join('');
+    const last = r.points[r.points.length - 1];
+    if (!narrow) s += `<text class="lab" x="${W - R + 8}" y="${ends.find(e => e.i === i).y + 4}" style="fill:${color[i]}">${r.name} ${last.line.toFixed(3)}</text>`;
+  });
+  $('#chart').innerHTML = s + '</svg>' + (narrow ? '<ul class="legend">' + runs.map((r, i) => `<li><i style="background:${color[i]}"></i>${r.name} <b>${r.points[r.points.length - 1].line.toFixed(3)}</b></li>`).join('') + '</ul>' : '');
+  $('#t-curve').innerHTML = '<thead><tr><th>학습</th><th class="num">걸음</th><th class="num">줄 정확도</th><th class="num">글자 정확도</th></tr></thead><tbody>' +
+    runs.flatMap(r => r.points.map(p => `<tr><td>${r.name}</td><td class="num">${p.step.toLocaleString()}</td><td class="num">${p.line.toFixed(3)}</td><td class="num">${p.char.toFixed(3)}</td></tr>`)).join('') + '</tbody>';
+  const f = runs[0], sec = f.seconds;
+  $('#curve-lead').textContent = `만든 줄 2,000개로 1,000걸음마다 잰 줄 정확도입니다. 처음 학습은 ${f.points[f.points.length - 1].step.toLocaleString()}걸음에 ${Math.floor(sec / 60)}분 ${sec % 60}초가 걸렸고 ${f.points[0].line.toFixed(3)}에서 ${f.points[f.points.length - 1].line.toFixed(3)}까지 올랐습니다. 그 뒤 같은 모델에서 두 갈래로 6,000걸음씩 더 학습했습니다.`;
+}
+let trainDone = false, chartW = 0;
+addEventListener('resize', () => { if (trainDone && !$('#train').hidden && $('#chart').clientWidth !== chartW){ chartW = $('#chart').clientWidth; renderChart(); } });
+function renderTrain(){
+  if (trainDone || !TR) return; trainDone = true;
+  $('#t-compare').innerHTML = '<thead><tr><th>시험</th><th class="num">직접 학습, 샘플 섞음</th><th class="num">PP-OCR 한글</th></tr></thead><tbody>' + TR.compare.map(c => `<tr><td>${esc(c.test)}</td><td class="num">${esc(c.custom)}</td><td class="num">${esc(c.ppocr)}</td></tr>`).join('') + '</tbody>';
+  renderLines(TR.lines); renderChart();
+  $('#synth').innerHTML = TR.synth.map(x => `<img src="${x.img}" alt="${esc(x.text)}">`).join('');
+  $('#synth-note').textContent = `낱말 ${TR.model.words}개를 글꼴 ${TR.model.fonts}가지로 그리고 흐림, 바랜 인쇄, 잡음을 입혔습니다. 부를 때마다 새로 만들어, 같은 그림을 두 번 보지 않습니다.`;
+  const n = (v) => v.toLocaleString() + '개';
+  $('#aihub').innerHTML = [['줄 그림 전체', TR.aihub.total], ['금융 서류, 손글씨', TR.aihub.finance], ['물류 서류, 영문 인쇄', TR.aihub.logistics], ['학습에 쓴 줄', TR.aihub.train], ['시험용으로 뗀 줄', TR.aihub.val]].map(([k, v]) => `<li><span>${k}</span><b>${n(v)}</b></li>`).join('');
+}
+// 표에 있는 줄 그림을 이 브라우저에서 두 모델로 다시 읽는다
+$('#live').addEventListener('click', async () => {
+  const btn = $('#live'), note = $('#live-note'); btn.disabled = true;
+  try {
+    const rows = TR.lines.map(r => ({...r})), imgs = [...document.querySelectorAll('#t-lines img')];
+    note.textContent = '두 모델을 받는 중입니다.';
+    for (let i = 0; i < rows.length; i++){
+      const a = await BaroOCR.readLine(imgs[i], 'custom'), b = await BaroOCR.readLine(imgs[i], 'ppocr');
+      Object.assign(rows[i], {custom:a.text, ppocr:b.text, cms:a.ms, pms:b.ms});
+      note.textContent = `읽는 중입니다. ${i + 1}/${rows.length}`;
+    }
+    renderLines(rows);
+    const avg = (k) => Math.round(rows.reduce((s, r) => s + r[k], 0) / rows.length);
+    note.textContent = `이 기기에서 방금 읽은 결과입니다. 줄 하나에 직접 학습한 모델 평균 ${avg('cms')}ms, PP-OCR 평균 ${avg('pms')}ms가 걸렸습니다.`;
+  } catch (e) { console.error(e); note.textContent = '모델을 불러오지 못했습니다. 직접 학습한 모델 파일이 이 주소에 올라가 있지 않으면 읽을 수 없습니다. 위 표는 미리 읽혀 둔 결과 그대로입니다.'; }
+  btn.disabled = false;
+});
+
+// ----- 로그인: 메일로 온 링크를 누르면 로그인된다. 비밀번호는 받지 않는다 -----
+// 아래 주소와 키는 브라우저에 공개되는 값이다. 표는 본인 기록만 읽고 쓰게 막아 두었다
+const SB_URL = 'https://vphahrrpnyjzuzkfvkyb.supabase.co', SB_KEY = 'sb_publishable_JH2IDjJsUvO2OtpOsusq3A_Z45mdtdQ';
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+async function loadRemote(){
+  if (!user){ remote = []; return; }
+  remoteLoading = true; renderHistory();
+  const { data, error } = await sb.from('brv_trips').select('shopped_on,item_count,diff_pct').order('shopped_on', {ascending:false}).order('created_at', {ascending:false}).limit(50);
+  remoteLoading = false;
+  if (error){ renderHistory(); console.error(error); $('#account-msg').textContent = '계정의 기록을 불러오지 못했어요.'; return; }
+  remote = data.map(r => ({date:r.shopped_on, count:r.item_count, diff:r.diff_pct})); renderHistory();
+}
+function renderAuth(){
+  const nav = $('#nav-auth'); nav.textContent = user ? '내 계정' : '로그인'; nav.dataset.go = user ? 'account' : 'login';
+  $('#account-lead').textContent = user ? `${user.email} 으로 로그인되어 있어요.` : '';
+  $('#move-box').hidden = !user || !history.length; $('#move-title').textContent = `이 기기에만 저장한 기록이 ${history.length}개 있어요`;
+  renderHistory();
+}
+if (sb){
+  sb.auth.onAuthStateChange((event, session) => {
+    const was = user && user.id; user = session ? session.user : null;
+    // 인증 처리 안에서 바로 표를 읽으면 멈출 수 있어 한 박자 뒤에 읽는다. 메일의 링크로 막 들어온 경우에는 내 계정 화면을 보여 준다
+    setTimeout(async () => { await loadRemote(); renderAuth(); if (user && !was && event === 'SIGNED_IN' && !$('#start').hidden) go('account'); }, 0);
+  });
+} else { $('#nav-auth').hidden = true; }
+$('#login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('#email').value.trim(), msg = $('#login-msg');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.textContent = '이메일 주소를 확인해 주세요.'; $('#email').focus(); return; }
+  if (!sb){ msg.textContent = '로그인 도구를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; return; }
+  $('#send').disabled = true; msg.textContent = '';
+  const { error } = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname}});
+  $('#send').disabled = false;
+  if (error){ console.error(error); msg.textContent = /rate|limit|seconds/i.test(error.message) ? '메일을 너무 자주 요청했어요. 잠시 뒤 다시 해 주세요.' : '메일을 보내지 못했어요. 잠시 뒤 다시 해 주세요.'; return; }
+  $('#sent-lead').textContent = `${email} 으로 온 링크를 누르면 로그인돼요. 메일이 안 보이면 스팸함을 확인해 주세요.`;
+  go('sent');
+});
+$('#move').addEventListener('click', async () => {
+  $('#move').disabled = true;
+  const rows = history.map(h => ({shopped_on:h.date.slice(0, 10), item_count:h.count, diff_pct:h.diff}));
+  const { error } = await sb.from('brv_trips').insert(rows);
+  $('#move').disabled = false;
+  if (error){ console.error(error); $('#account-msg').textContent = '옮기지 못했어요. 기기의 기록은 그대로 있어요.'; return; }
+  history = []; keep(); await loadRemote(); renderAuth();
+});
+$('#logout').addEventListener('click', async () => { await sb.auth.signOut(); go('start'); });
+$('#clear').addEventListener('click', () => { history = []; keep(); renderHistory(); });
+renderHistory();
+</script>
+</body>
+</html>

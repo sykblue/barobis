@@ -1,0 +1,6 @@
+e2e
+tests
+test-results
+playwright-report
+*.bak.*
+.env.local

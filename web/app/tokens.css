@@ -1,0 +1,56 @@
+/* 바로비스 디자인 토큰. 값의 뜻과 쓰는 곳은 바로비스/DESIGN.md 에 적혀 있다.
+   화면 코드(app.css 와 components)에는 색 값이나 크기를 직접 적지 않고 이 이름만 쓴다. */
+:root{
+  /* 색 */
+  --color-bg:#f5f7fa;            /* 화면 바탕 */
+  --color-surface:#ffffff;       /* 영수증, 머리줄, 입력 칸 같은 면 */
+  --color-fill:#eaeef3;          /* 두 번째 버튼, 눌린 줄 */
+  --color-ink:#111827;           /* 본문 글자 */
+  --color-sub:#5f6877;           /* 보조 글자. 바탕 위에서도 대비 4.5 이상 */
+  --color-line:#e3e7ed;          /* 구분선 */
+  --color-dash:#c5ccd8;          /* 영수증의 점선, 올리는 곳 테두리 */
+  --color-glass:rgba(255,255,255,.88); /* 머리줄과 휴대폰 아래 버튼 줄. 뒤가 비친다 */
+  --color-accent:#2457d6;        /* 누를 수 있는 것 */
+  --color-accent-press:#1c47b4;
+  --color-accent-soft:#eaf0fd;
+  --color-on-accent:#ffffff;
+  --color-up:#cf3a2f;            /* 평균보다 비쌈 */
+  --color-down:#12805c;          /* 평균보다 쌈. 포인트 파랑과 헷갈리지 않게 초록 */
+
+  /* 글자 */
+  --font-sans:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,-apple-system,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Consolas,monospace;
+  --text-display:40px;  --lh-display:1.25;
+  --text-title:24px;    --lh-title:1.35;
+  --text-head:18px;
+  --text-body:16px;     --lh-body:1.6;
+  --text-small:14px;
+  --text-caption:13px;
+  --tracking-tight:-0.022em;
+
+  /* 간격. 4의 배수만 쓴다 */
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px;
+  --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px; --space-16:64px; --space-20:80px;
+
+  /* 모서리 */
+  --radius-s:8px;    /* 입력 칸 */
+  --radius-m:14px;   /* 버튼 */
+  --radius-l:20px;   /* 올리는 곳, 큰 면 */
+
+  /* 크기 */
+  --size-control:52px;       /* 버튼과 입력 칸 높이 */
+  --size-control-s:44px;
+  --size-header:60px;
+  --width-page:1080px;
+  --width-text:560px;
+  --width-receipt:416px;
+
+  /* 그림자는 영수증 종이에만 쓴다 */
+  --shadow-paper:drop-shadow(0 1px 1px rgba(17,24,39,.05)) drop-shadow(0 14px 28px rgba(17,24,39,.09));
+
+  /* 움직임 */
+  --dur-fast:.12s; --dur:.24s; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (max-width:859px){
+  :root{--text-display:28px;--text-title:22px;--size-header:56px}
+}
